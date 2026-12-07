@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Hyperparameter tuning of the uncertainty scale, fusion sensitivity coefficient, student residual coefficient, and MC-dropout sample count.">
+    <title>Hyperparameter Tuning | Physics-guided Distillation</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="training-objectives.css">
+    <link rel="stylesheet" href="hyperparameter-tuning.css">
+    <link rel="icon" href="data:,">
+  </head>
+  <body class="method-page">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Hyperparameter tuning</p>
+        <h1>Physics-guided teacher-student distillation demo</h1>
+      </div>
+      <nav aria-label="Website pages">
+        <a href="hyperparameter-tuning.html?v=20261207" aria-current="page">Hyperparameter Tuning</a>
+        <a href="real-time-performance.html?v=20261207">Real-Time Performance</a>
+        <a href="pinn-comparison.html?v=20261207">Comparison with PINNs</a>
+        <a href="pinn-baseline.html?v=20261207">PINN Baseline</a>
+        <a href="cross-device-generalization.html?v=20261207">Cross-Device Generalization</a>
+        <a href="extended-error-analysis.html?v=20261207">Extended error analysis</a>
+        <a href="index.html?v=20261207">Parameter tuning</a>
+        <a href="training-objectives.html?v=20261207">Training objectives</a>
+        <a href="physical-features.html?v=20261207">Physical feature integration</a>
+        <a href="input-feature-tables.html?v=20261207">Input Feature Tables</a>
+      </nav>
+    </header>
+
+    <main class="method-content hyperparameter-content">
+      <article id="uncertainty-scale" class="method-card" aria-labelledby="uncertainty-scale-title">
+        <h2 id="uncertainty-scale-title">1. Uncertainty scale</h2>
+        <p>The uncertainty scale converts the prediction standard deviations of the two branches into credibility scores. For each branch, we use the 90th percentile of its prediction standard deviation on the validation set as the scale:</p>
+        <div class="equation" role="group" aria-label="Validation uncertainty scale and credibility score">
+          <div class="equation-scroll"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow>
+            <msub><mi>s</mi><mi>m</mi></msub><mo>=</mo><msub><mi>Q</mi><mn>0.90</mn></msub><mo>(</mo><msub><mi>σ</mi><mrow><mi>m</mi><mo>,</mo><mtext>val</mtext></mrow></msub><mo>)</mo><mo>,</mo><mspace width="2em"/>
+            <msub><mi>γ</mi><mi>m</mi></msub><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msub><mi>σ</mi><mi>m</mi></msub><mo>/</mo><msub><mi>s</mi><mi>m</mi></msub></mrow></mfrac><mo>.</mo>
+          </mrow></math></div>
+        </div>
+        <p>In this way, the uncertainty of each branch is evaluated relative to its own validation-set level.</p>
+        <p>To examine the effect of the percentile choice, we fixed β = 10 and the MC sample count at 30, and compared the RMSE of M3 using Q80, Q90, and Q95.</p>
+        <div class="example-table-wrap"><table class="example-table numeric-table">
+          <caption>M3 power RMSE (W) at different uncertainty-scale percentiles</caption>
+          <thead><tr><th scope="col">Test condition</th><th scope="col">Q80</th><th scope="col">Q90 (chosen)</th><th scope="col">Q95</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Test1: interpolation</th><td>25.10080</td><td>25.10006</td><td>25.09669</td></tr>
+            <tr><th scope="row">Test2: interpolation</th><td>32.84113</td><td>32.86674</td><td>32.87586</td></tr>
+            <tr><th scope="row">Test4: extrapolation</th><td>37.96736</td><td>37.98009</td><td>37.98593</td></tr>
+          </tbody>
+        </table></div>
+        <p>Relative to Q90, the maximum RMSE change across the three tests is only 0.02562 W, indicating that prediction error is not sensitive to the uncertainty-scale choice within this range. Increasing the percentile slightly reduces the error in Test1 but slightly increases it in Test2 and Test4. Thus, there is no consistent improvement across the tests; the differences are small fluctuations with limited practical relevance. We therefore retain Q90.</p>
+      </article>
+
+      <article id="sensitivity-coefficient" class="method-card" aria-labelledby="sensitivity-coefficient-title">
+        <h2 id="sensitivity-coefficient-title">2. Sensitivity coefficient β</h2>
+        <p>We selected three β values, 5, 10, and 20, and compared the full-record RMSE of M3 in the interpolation tests Test1 and Test2 and the extrapolation test Test4.</p>
+        <div class="example-table-wrap"><table class="example-table numeric-table">
+          <caption>M3 power RMSE (W) at different β values</caption>
+          <thead><tr><th scope="col">Test condition</th><th scope="col">β = 5</th><th scope="col">β = 10</th><th scope="col">β = 20</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Test1: interpolation</th><td>25.0922</td><td>25.1001</td><td>25.1038</td></tr>
+            <tr><th scope="row">Test2: interpolation</th><td>32.7022</td><td>32.8667</td><td>32.8906</td></tr>
+            <tr><th scope="row">Test4: extrapolation</th><td>37.9803</td><td>37.9801</td><td>37.9797</td></tr>
+          </tbody>
+        </table></div>
+        <p>These results show that prediction error is relatively insensitive to β in the interpolation and extrapolation tests: changing β has little effect on the error. However, by definition, β affects the preference in weight allocation. A larger β makes M3 more inclined to rely on the branch with higher credibility.</p>
+        <p>We therefore compared the full-record mean weight of M1.</p>
+        <div class="example-table-wrap"><table class="example-table numeric-table">
+          <caption>Full-record mean weight of M1</caption>
+          <thead><tr><th scope="col">Test condition</th><th scope="col">β = 5</th><th scope="col">β = 10</th><th scope="col">β = 20</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Test1: interpolation</th><td>0.2773</td><td>0.2013</td><td>0.1638</td></tr>
+            <tr><th scope="row">Test2: interpolation</th><td>0.3700</td><td>0.3224</td><td>0.2904</td></tr>
+            <tr><th scope="row">Test4: extrapolation</th><td>0.3838</td><td>0.3814</td><td>0.3995</td></tr>
+          </tbody>
+        </table></div>
+        <p>Increasing β reduces the mean weight of M1 in the two interpolation tests, showing that β can noticeably affect the relative contributions of M1 and M2. In addition, we scanned 21 β values from 0 to 20 in steps of 1 and plotted the RMSE.</p>
+        <figure class="tuning-figure">
+          <a href="figures/hyperparameter_beta_rmse_three_phase.png" target="_blank" rel="noopener" aria-label="Open the three-phase β sensitivity plot at full size"><img src="figures/hyperparameter_beta_rmse_three_phase.png" width="1840" height="700" alt="RMSE versus β from 0 to 20 for steady-state, transient, and full-record intervals, with β = 10 marked."></a>
+          <figcaption>RMSE response to β in an exploratory case with the M2 validation scale adjusted; M1 is unchanged. Each panel uses its own vertical scale.</figcaption>
+        </figure>
+        <p>The curves show that different system stages have different preferred β values. For example, during steady-state operation, the error decreases as β increases, whereas the transient curve has a minimum at approximately β = 3–4. Considering the full record, we regard β = 10 as a reasonable setting.</p>
+        <figure class="tuning-figure">
+          <a href="figures/hyperparameter_beta_weights.png" target="_blank" rel="noopener" aria-label="Open the β weight-allocation plot at full size"><img src="figures/hyperparameter_beta_weights.png" width="1800" height="760" alt="M1 fusion weight over time for β = 0, 5, 10, 15, and 20, with the load step at 1.0 s."></a>
+          <figcaption>Effect of β on M1 weight in the same exploratory case. A 20 ms centered mean is used for display only.</figcaption>
+        </figure>
+        <p>The figure above shows the effect of β on weight allocation. At β = 0, the two branches remain equally weighted; at β &gt; 0, the weights adjust dynamically according to prediction credibility. Before the transient, increasing β makes the fusion more inclined toward M2. After the load step, the weight of M1 increases noticeably, demonstrating the ability of M3 to redistribute model contributions as operating conditions change. For example, at β = 10, the mean M1 weight increases from 0.2934 before the step to 0.484 during recovery. This shows that β controls the preference for differences in credibility.</p>
+        <p>In summary, we draw three conclusions:</p>
+        <ol class="tuning-conclusions">
+          <li>Prediction accuracy is relatively insensitive to β. In the tested conditions and over β = 0–20, RMSE and MAE change only slightly, indicating that the results do not depend on one precise β value.</li>
+          <li>β mainly controls how concentrated the weight allocation is. A smaller β favors more balanced fusion, while a larger β favors the branch with higher credibility.</li>
+          <li>No single β is optimal across all operating conditions. Different system states have different preferred values. Considering the overall error over the 2 s record, we use β = 10 in the experiments.</li>
+        </ol>
+      </article>
+
+      <article id="student-residual-coefficient" class="method-card" aria-labelledby="student-residual-title">
+        <h2 id="student-residual-title">3. Student residual coefficient α</h2>
+        <p>α controls the extent to which the student model corrects the physical prior:</p>
+        <div class="equation" role="group" aria-label="Student prediction with a scaled residual correction">
+          <div class="equation-scroll"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow>
+            <msup><mover><mi>P</mi><mo>^</mo></mover><mi>S</mi></msup><mo>=</mo><msub><mi>P</mi><mtext>phy</mtext></msub><mo>+</mo><mi>α</mi><msub><mi>r</mi><msub><mi>θ</mi><mi>S</mi></msub></msub><mo>.</mo>
+          </mrow></math></div>
+        </div>
+        <p>α = 0 means that only the physical prior is used, while α = 1 retains the full residual predicted by the network. We retained the student model's historical setting of α = 0.9 and compared α = 0, 0.5, 0.9, and 1.0 while keeping the network weights unchanged. The table reports the mean results across three training seeds.</p>
+        <div class="example-table-wrap"><table class="example-table numeric-table">
+          <caption>Student prediction errors at different α values</caption>
+          <thead><tr><th scope="col">α</th><th scope="col">Test1 RMSE (W)</th><th scope="col">Test1 MAE (W)</th><th scope="col">Test4 RMSE (W)</th><th scope="col">Test4 MAE (W)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">0</th><td>25.0861</td><td>2.6195</td><td>38.0237</td><td>6.5380</td></tr>
+            <tr><th scope="row">0.5</th><td>25.0989</td><td>2.6145</td><td>37.9355</td><td>6.0022</td></tr>
+            <tr><th scope="row">0.9</th><td>25.1108</td><td>2.6278</td><td>37.9381</td><td>5.9113</td></tr>
+            <tr><th scope="row">1.0</th><td>25.1140</td><td>2.6335</td><td>37.9490</td><td>5.9431</td></tr>
+          </tbody>
+        </table></div>
+        <p>In Test1, the physical prior already has a low error. Adding the residual correction does not further reduce the full-record RMSE, and the differences among the α settings are small. In Test4, both RMSE and MAE are lower after adding the residual correction than when using the physical prior alone, showing that the student network can compensate for some extrapolation prediction deviations. Over α = 0.5–1.0, the ranges of mean RMSE are only 0.01511 W in Test1 and 0.01350 W in Test4. In Test4, α = 0.5 gives the lowest RMSE, while α = 0.9 gives the lowest MAE. Thus, prediction error is relatively insensitive to α within the tested range, although different operating conditions and metrics favor different settings. No single value is optimal for all conditions and metrics, so we retain α = 0.9 as the current default.</p>
+      </article>
+
+      <article id="mc-dropout-count" class="method-card" aria-labelledby="mc-dropout-title">
+        <h2 id="mc-dropout-title">4. Number of MC-dropout forward passes</h2>
+        <p>MC-dropout estimates the prediction mean and standard deviation through repeated stochastic forward passes. Specifically, we selected three predefined subsets of 10 and 20 samples from the 30 stored predictions and recalculated the branch prediction statistics and fusion outputs. The table gives the full-record RMSE change relative to MC30. Positive values indicate increased error, and negative values indicate reduced error.</p>
+        <div class="example-table-wrap"><table class="example-table numeric-table">
+          <caption>Mean full-record RMSE change relative to MC30 across the predefined subsets</caption>
+          <thead><tr><th scope="col">Forward passes</th><th scope="col">Test1 mean ΔRMSE (W)</th><th scope="col">Test4 mean ΔRMSE (W)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">10</th><td>−0.01216</td><td>+0.01626</td></tr>
+            <tr><th scope="row">20</th><td>−0.00401</td><td>+0.01184</td></tr>
+            <tr><th scope="row">30</th><td>0</td><td>0</td></tr>
+          </tbody>
+        </table></div>
+        <p>The comparison shows that the RMSE decreases slightly in Test1 but increases slightly in Test4. Changing the MC sample count produces only small changes in prediction error, indicating that prediction accuracy is relatively insensitive to the sample count in this comparison. We therefore retain MC30. These repeated forward passes are used for offline teacher prediction and soft-label generation. The deployed student model does not need to perform MC-dropout calculations, so MC-dropout does not increase its online computational load.</p>
+      </article>
+    </main>
+  </body>
+</html>

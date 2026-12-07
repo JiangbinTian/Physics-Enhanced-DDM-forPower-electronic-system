@@ -1,0 +1,15 @@
+.baseline-content { max-width: 1320px; }
+.baseline-steps { padding-left: 24px; color: var(--muted); line-height: 1.8; }
+.baseline-steps li { margin: 12px 0; }
+.baseline-steps math { font-size: 1.04em; }
+.baseline-content .equation-scroll:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+.baseline-table { font-variant-numeric: tabular-nums; }
+.baseline-table tbody th { background: transparent; font-weight: 400; }
+.baseline-table tbody tr:nth-child(even) { background: #f5f7f5; }
+.baseline-table td, .baseline-table th { vertical-align: middle; }
+.baseline-table td math, .baseline-table th math { font-size: 1.1em; }
+@media (max-width: 768px) {
+  .baseline-table { min-width: 660px; }
+  #baseline-components { min-width: 480px; }
+  .baseline-steps math { max-width: 100%; }
+}

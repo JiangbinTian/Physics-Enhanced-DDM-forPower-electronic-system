@@ -1,0 +1,143 @@
+.input-tables-content {
+  max-width: 1280px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.input-tables-intro {
+  margin: 0 0 24px;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.input-tables-content .method-card h2 {
+  margin-top: 0;
+}
+
+.input-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border: 1px solid #c8d2dc;
+}
+
+.input-table-wrap:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+
+.input-feature-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  color: #202831;
+  font-size: 1rem;
+}
+
+.physical-input-table {
+  min-width: 800px;
+}
+
+.input-feature-table .category-column {
+  width: 31%;
+}
+
+.input-feature-table th,
+.input-feature-table td {
+  padding: 15px 18px;
+  border-right: 1px solid #c8d2dc;
+  border-bottom: 1px solid #c8d2dc;
+  text-align: center;
+  vertical-align: middle;
+  line-height: 1.5;
+}
+
+.input-feature-table tr > :last-child {
+  border-right: 0;
+}
+
+.input-feature-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.input-feature-table thead th {
+  background: #e4ebf1;
+  font-weight: 700;
+}
+
+.input-feature-table tbody th {
+  font-weight: 400;
+  overflow-wrap: break-word;
+}
+
+.input-feature-table tbody tr:nth-child(even) {
+  background: #f3f6f8;
+}
+
+.formula-lines {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.input-feature-table math {
+  margin: 0;
+  font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", serif;
+  font-size: 1.13rem;
+  font-weight: 400;
+}
+
+.input-feature-table mi[mathvariant="bold-italic"] {
+  font-weight: 700;
+}
+
+.measurement-input-table .category-column {
+  width: 48%;
+}
+
+.measurement-input-table math {
+  font-size: 1.15rem;
+}
+
+.table-scroll-hint {
+  display: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 900px) {
+  .table-scroll-hint {
+    display: block;
+    margin: -5px 0 14px;
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .input-feature-table {
+    font-size: 0.94rem;
+  }
+
+  .input-feature-table th,
+  .input-feature-table td {
+    padding: 12px 10px;
+  }
+
+  .measurement-input-table .category-column {
+    width: 53%;
+  }
+
+  .measurement-input-table math {
+    font-size: 1.04rem;
+  }
+}

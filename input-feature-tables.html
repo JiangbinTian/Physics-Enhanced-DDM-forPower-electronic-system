@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Input feature tables covering physical parameters, equations, derived features, and electrical measurement signals used across the model variants.">
+    <title>Input Feature Tables | Physics-guided Distillation</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="training-objectives.css">
+    <link rel="stylesheet" href="input-feature-tables.css">
+    <link rel="icon" href="data:,">
+  </head>
+  <body class="method-page input-tables-page">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Input Feature Tables</p>
+        <h1>Physics-guided teacher-student distillation demo</h1>
+      </div>
+      <nav aria-label="Website pages">
+        <a href="hyperparameter-tuning.html?v=20261207">Hyperparameter Tuning</a>
+        <a href="real-time-performance.html?v=20261207">Real-Time Performance</a>
+        <a href="pinn-comparison.html?v=20261207">Comparison with PINNs</a>
+        <a href="pinn-baseline.html?v=20261207">PINN Baseline</a>
+        <a href="cross-device-generalization.html?v=20261207">Cross-Device Generalization</a>
+        <a href="extended-error-analysis.html?v=20261207">Extended error analysis</a>
+        <a href="index.html?v=20261207">Parameter tuning</a>
+        <a href="training-objectives.html?v=20261207">Training objectives</a>
+        <a href="physical-features.html?v=20261207">Physical feature integration</a>
+        <a href="input-feature-tables.html?v=20261207" aria-current="page">Input Feature Tables</a>
+      </nav>
+    </header>
+
+    <main class="method-content input-tables-content">
+      <p class="input-tables-intro">Physical information and electrical signals used across the model variants and supplementary dynamic-prior experiments.</p>
+
+      <article id="physical-inputs" class="method-card" aria-labelledby="physical-inputs-title">
+        <h2 id="physical-inputs-title">1. Physical Parameters, Equations, and Features</h2>
+        <p class="table-scroll-hint">On smaller screens, scroll within the table to view the full equations.</p>
+        <div class="input-table-wrap" tabindex="0" role="region" aria-labelledby="physical-inputs-title">
+          <table id="physical-input-table" class="input-feature-table physical-input-table">
+            <caption class="visually-hidden">Physical parameters, equations, and features</caption>
+            <colgroup><col class="category-column"><col></colgroup>
+            <thead><tr><th scope="col">Category</th><th scope="col">Physical Parameters, Equations, and Features</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Load parameters</th><td><div class="formula-lines">
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="R, R one, R two, R initial, and R final"><mrow><mi>R</mi><mo>,</mo><msub><mi>R</mi><mn>1</mn></msub><mo>,</mo><msub><mi>R</mi><mn>2</mn></msub><mo>,</mo><msub><mi>R</mi><mtext>initial</mtext></msub><mo>,</mo><msub><mi>R</mi><mtext>final</mtext></msub></mrow></math>
+              </div></td></tr>
+              <tr><th scope="row">Component parameters</th><td><div class="formula-lines">
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="Filter inductance, filter capacitance, and damping resistance"><mrow><msub><mi>L</mi><mi>f</mi></msub><mo>,</mo><msub><mi>C</mi><mi>f</mi></msub><mo>,</mo><msub><mi>R</mi><mi>d</mi></msub></mrow></math>
+              </div></td></tr>
+              <tr><th scope="row">Parameter normalization</th><td><div class="formula-lines">
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="p belongs to filter inductance, filter capacitance, or damping resistance; normalized parameter m p equals p divided by p zero"><mrow><mi>p</mi><mo>∈</mo><mo>{</mo><msub><mi>L</mi><mi>f</mi></msub><mo>,</mo><msub><mi>C</mi><mi>f</mi></msub><mo>,</mo><msub><mi>R</mi><mi>d</mi></msub><mo>}</mo><mo>,</mo><mspace width="1em"/><msub><mi>m</mi><mi>p</mi></msub><mo>=</mo><mfrac><mi>p</mi><msub><mi>p</mi><mn>0</mn></msub></mfrac></mrow></math>
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="p, m p, m p minus one, and one divided by m p"><mrow><mi>p</mi><mo>,</mo><msub><mi>m</mi><mi>p</mi></msub><mo>,</mo><msub><mi>m</mi><mi>p</mi></msub><mo>−</mo><mn>1</mn><mo>,</mo><mfrac><mn>1</mn><msub><mi>m</mi><mi>p</mi></msub></mfrac></mrow></math>
+              </div></td></tr>
+              <tr><th scope="row">Switching / operating-condition information</th><td><div class="formula-lines">
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="Switch states before and after; delta s equals s after minus s before"><mrow><msub><mi>s</mi><mtext>before</mtext></msub><mo>,</mo><msub><mi>s</mi><mtext>after</mtext></msub><mo>,</mo><mspace width="1em"/><mi>Δ</mi><mi>s</mi><mo>=</mo><msub><mi>s</mi><mtext>after</mtext></msub><mo>−</mo><msub><mi>s</mi><mtext>before</mtext></msub></mrow></math>
+              </div></td></tr>
+              <tr><th scope="row">Load conductance</th><td><div class="formula-lines">
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="G equals one divided by R"><mrow><mi>G</mi><mo>=</mo><mfrac><mn>1</mn><mi>R</mi></mfrac></mrow></math>
+              </div></td></tr>
+              <tr><th scope="row">Load-change features</th><td><div class="formula-lines">
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="Delta R k equals R k minus R k minus one; absolute delta R k; derivative of R with respect to time"><mrow><mi>Δ</mi><msub><mi>R</mi><mi>k</mi></msub><mo>=</mo><msub><mi>R</mi><mi>k</mi></msub><mo>−</mo><msub><mi>R</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><mspace width="0.6em"/><mo>|</mo><mi>Δ</mi><msub><mi>R</mi><mi>k</mi></msub><mo>|</mo><mo>,</mo><mspace width="0.6em"/><mfrac><mrow><mi mathvariant="normal">d</mi><mi>R</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac></mrow></math>
+              </div></td></tr>
+              <tr><th scope="row">Power proxies</th><td><div class="formula-lines">
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="Power proxy Pi P equals trailing average of v one i one plus v two i two"><mrow><msub><mi>Π</mi><mi>P</mi></msub><mo>=</mo><mi mathvariant="normal">𝒜</mi><mo>[</mo><msub><mi>v</mi><mn>1</mn></msub><msub><mi>i</mi><mn>1</mn></msub><mo>+</mo><msub><mi>v</mi><mn>2</mn></msub><msub><mi>i</mi><mn>2</mn></msub><mo>]</mo></mrow></math>
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="Reactive-power proxy Pi Q equals trailing average of v two i one minus v one i two"><mrow><msub><mi>Π</mi><mi>Q</mi></msub><mo>=</mo><mi mathvariant="normal">𝒜</mi><mo>[</mo><msub><mi>v</mi><mn>2</mn></msub><msub><mi>i</mi><mn>1</mn></msub><mo>−</mo><msub><mi>v</mi><mn>1</mn></msub><msub><mi>i</mi><mn>2</mn></msub><mo>]</mo></mrow></math>
+              </div></td></tr>
+              <tr><th scope="row">Voltage / current RMS values</th><td><div class="formula-lines">
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="Voltage RMS proxy equals square root of the trailing average of v one squared plus v two squared"><mrow><msub><mi>V</mi><mtext>rms,p</mtext></msub><mo>=</mo><msqrt><mrow><mi mathvariant="normal">𝒜</mi><mo>[</mo><msubsup><mi>v</mi><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>v</mi><mn>2</mn><mn>2</mn></msubsup><mo>]</mo></mrow></msqrt></mrow></math>
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="Current RMS proxy equals square root of the trailing average of i one squared plus i two squared"><mrow><msub><mi>I</mi><mtext>rms,p</mtext></msub><mo>=</mo><msqrt><mrow><mi mathvariant="normal">𝒜</mi><mo>[</mo><msubsup><mi>i</mi><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>i</mi><mn>2</mn><mn>2</mn></msubsup><mo>]</mo></mrow></msqrt></mrow></math>
+              </div></td></tr>
+              <tr><th scope="row">Apparent-power proxy</th><td><div class="formula-lines">
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="Apparent-power proxy equals voltage RMS proxy times current RMS proxy"><mrow><msub><mi>S</mi><mi mathvariant="normal">p</mi></msub><mo>=</mo><msub><mi>V</mi><mtext>rms,p</mtext></msub><msub><mi>I</mi><mtext>rms,p</mtext></msub></mrow></math>
+              </div></td></tr>
+              <tr><th scope="row">Ohm's-law proxies</th><td><div class="formula-lines">
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="Voltage-resistance power proxy equals voltage RMS proxy squared divided by R"><mrow><msub><mi>Π</mi><mrow><msup><mi>V</mi><mn>2</mn></msup><mo>/</mo><mi>R</mi></mrow></msub><mo>=</mo><mfrac><msubsup><mi>V</mi><mtext>rms,p</mtext><mn>2</mn></msubsup><mi>R</mi></mfrac></mrow></math>
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="Current-resistance power proxy equals R times current RMS proxy squared"><mrow><msub><mi>Π</mi><mrow><mi>R</mi><msup><mi>I</mi><mn>2</mn></msup></mrow></msub><mo>=</mo><mi>R</mi><msubsup><mi>I</mi><mtext>rms,p</mtext><mn>2</mn></msubsup></mrow></math>
+              </div></td></tr>
+              <tr><th scope="row">Reactive-power deviation</th><td><div class="formula-lines">
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="e Q equals Q minus Pi Q"><mrow><msub><mi>e</mi><mi>Q</mi></msub><mo>=</mo><mi>Q</mi><mo>−</mo><msub><mi>Π</mi><mi>Q</mi></msub></mrow></math>
+              </div></td></tr>
+              <tr><th scope="row">Dynamic rates of change</th><td><div class="formula-lines">
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="z belongs to frequency, conductance, active and reactive power proxies, voltage and current RMS proxies, and the two Ohm's-law proxies"><mrow><mi>z</mi><mo>∈</mo><mo>{</mo><mi>F</mi><mo>,</mo><mi>G</mi><mo>,</mo><msub><mi>Π</mi><mi>P</mi></msub><mo>,</mo><msub><mi>Π</mi><mi>Q</mi></msub><mo>,</mo><msub><mi>V</mi><mtext>rms,p</mtext></msub><mo>,</mo><msub><mi>I</mi><mtext>rms,p</mtext></msub><mo>,</mo><msub><mi>Π</mi><mrow><msup><mi>V</mi><mn>2</mn></msup><mo>/</mo><mi>R</mi></mrow></msub><mo>,</mo><msub><mi>Π</mi><mrow><mi>R</mi><msup><mi>I</mi><mn>2</mn></msup></mrow></msub><mo>}</mo></mrow></math>
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="Derivative of z with respect to time"><mfrac><mrow><mi mathvariant="normal">d</mi><mi>z</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac></math>
+              </div></td></tr>
+              <tr><th scope="row">Phase / current references</th><td><div class="formula-lines">
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="Phase proxy theta k equals two pi F k t k; sine, cosine, and conductance-weighted sine and cosine"><mrow><msub><mi>θ</mi><mi>k</mi></msub><mo>=</mo><mn>2</mn><mi>π</mi><msub><mi>F</mi><mi>k</mi></msub><msub><mi>t</mi><mi>k</mi></msub><mo>;</mo><mspace width="0.5em"/><mi mathvariant="normal">sin</mi><mi>θ</mi><mo>,</mo><mi mathvariant="normal">cos</mi><mi>θ</mi><mo>,</mo><mi>G</mi><mi mathvariant="normal">sin</mi><mi>θ</mi><mo>,</mo><mi>G</mi><mi mathvariant="normal">cos</mi><mi>θ</mi></mrow></math>
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="Sine and cosine current references equal square root of two times voltage RMS proxy times conductance times sine or cosine of theta"><mrow><msub><mi>I</mi><mi mathvariant="normal">s</mi></msub><mo>=</mo><msqrt><mn>2</mn></msqrt><msub><mi>V</mi><mtext>rms,p</mtext></msub><mi>G</mi><mi mathvariant="normal">sin</mi><mi>θ</mi><mo>,</mo><mspace width="0.5em"/><msub><mi>I</mi><mi mathvariant="normal">c</mi></msub><mo>=</mo><msqrt><mn>2</mn></msqrt><msub><mi>V</mi><mtext>rms,p</mtext></msub><mi>G</mi><mi mathvariant="normal">cos</mi><mi>θ</mi></mrow></math>
+              </div></td></tr>
+              <tr><th scope="row">Parameter interaction terms</th><td><div class="formula-lines">
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="Normalized parameter multiplied by conductance, voltage-resistance power proxy, sine current reference, and cosine current reference"><mrow><msub><mi>m</mi><mi>p</mi></msub><mi>G</mi><mo>,</mo><msub><mi>m</mi><mi>p</mi></msub><msub><mi>Π</mi><mrow><msup><mi>V</mi><mn>2</mn></msup><mo>/</mo><mi>R</mi></mrow></msub><mo>,</mo><msub><mi>m</mi><mi>p</mi></msub><msub><mi>I</mi><mi mathvariant="normal">s</mi></msub><mo>,</mo><msub><mi>m</mi><mi>p</mi></msub><msub><mi>I</mi><mi mathvariant="normal">c</mi></msub></mrow></math>
+              </div></td></tr>
+              <tr><th scope="row">Fitted physics prior</th><td><div class="formula-lines">
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="Physics prior equals intercept b plus transposed coefficient vector a multiplied by the standardized feature vector phi"><mrow><msub><mi>y</mi><mtext>phy</mtext></msub><mo>=</mo><mi>b</mi><mo>+</mo><msup><mi mathvariant="bold-italic">a</mi><mi mathvariant="normal">T</mi></msup><mover accent="true"><mi mathvariant="bold-italic">φ</mi><mo>~</mo></mover></mrow></math>
+              </div></td></tr>
+              <tr><th scope="row">Normalized current waveform</th><td><div class="formula-lines">
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="Physical unit current waveform equals physical current divided by the maximum of its physical envelope amplitude and epsilon"><mrow><msubsup><mi>s</mi><mi>a</mi><mtext>phy</mtext></msubsup><mo>=</mo><mfrac><msubsup><mi>i</mi><mi>a</mi><mtext>phy</mtext></msubsup><mrow><mi mathvariant="normal">max</mi><mo>(</mo><msubsup><mi>A</mi><mtext>env</mtext><mtext>phy</mtext></msubsup><mo>,</mo><mi>ε</mi><mo>)</mo></mrow></mfrac></mrow></math>
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="Physical unit current waveform, its absolute value, and current RMS proxy"><mrow><msubsup><mi>s</mi><mi>a</mi><mtext>phy</mtext></msubsup><mo>,</mo><mo>|</mo><msubsup><mi>s</mi><mi>a</mi><mtext>phy</mtext></msubsup><mo>|</mo><mo>,</mo><msub><mi>I</mi><mtext>rms,p</mtext></msub></mrow></math>
+              </div></td></tr>
+              <tr><th scope="row">Dynamic circuit prior</th><td><div class="formula-lines">
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="Inductor voltage equals L times the current derivative; capacitor current equals C times the voltage derivative"><mrow><msub><mi>v</mi><mi>L</mi></msub><mo>=</mo><mi>L</mi><mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>i</mi><mi>L</mi></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac><mo>,</mo><mspace width="1em"/><msub><mi>i</mi><mi>C</mi></msub><mo>=</mo><mi>C</mi><mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>v</mi><mi>C</mi></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac></mrow></math>
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="Next physical state equals the present state plus delta t times the physical dynamics evaluated at the present state, input, and parameters"><mrow><msubsup><mi mathvariant="bold-italic">x</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><mtext>phy</mtext></msubsup><mo>=</mo><msub><mi mathvariant="bold-italic">x</mi><mi>k</mi></msub><mo>+</mo><mi>Δ</mi><mi>t</mi><msub><mi>f</mi><mtext>phy</mtext></msub><mo>(</mo><msub><mi mathvariant="bold-italic">x</mi><mi>k</mi></msub><mo>,</mo><msub><mi mathvariant="bold-italic">u</mi><mi>k</mi></msub><mo>,</mo><mi mathvariant="bold-italic">ρ</mi><mo>)</mo></mrow></math>
+              </div></td></tr>
+              <tr><th scope="row">Supplementary prior branch parameters</th><td><div class="formula-lines">
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="L one is forty millihenries; L two is zero point nine millihenries; branch resistances are one milliohm"><mrow><msub><mi>L</mi><mn>1</mn></msub><mo>=</mo><mn>40</mn><mspace width="0.2em"/><mtext>mH</mtext><mo>,</mo><mspace width="0.5em"/><msub><mi>L</mi><mn>2</mn></msub><mo>=</mo><mn>0.9</mn><mspace width="0.2em"/><mtext>mH</mtext><mo>,</mo><mspace width="0.5em"/><msub><mi>r</mi><mrow><mi>L</mi><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>r</mi><mrow><mi>L</mi><mn>2</mn></mrow></msub><mo>=</mo><mn>1</mn><mspace width="0.2em"/><mtext>mΩ</mtext></mrow></math>
+                <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="Capacitance is two microfarads; damping resistance is ten ohms; switch on resistance is one milliohm; switch off resistance is one hundred kilohms"><mrow><mi>C</mi><mo>=</mo><mn>2</mn><mspace width="0.2em"/><mtext>μF</mtext><mo>,</mo><msub><mi>R</mi><mi>d</mi></msub><mo>=</mo><mn>10</mn><mspace width="0.2em"/><mtext>Ω</mtext><mo>,</mo><msub><mi>R</mi><mtext>on</mtext></msub><mo>=</mo><mn>1</mn><mspace width="0.2em"/><mtext>mΩ</mtext><mo>,</mo><msub><mi>R</mi><mtext>off</mtext></msub><mo>=</mo><mn>100</mn><mspace width="0.2em"/><mtext>kΩ</mtext></mrow></math>
+              </div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article id="measurement-inputs" class="method-card" aria-labelledby="measurement-inputs-title">
+        <h2 id="measurement-inputs-title">2. Electrical Measurement Inputs</h2>
+        <div class="input-table-wrap measurement-table-wrap" tabindex="0" role="region" aria-labelledby="measurement-inputs-title">
+          <table id="measurement-input-table" class="input-feature-table measurement-input-table">
+            <caption class="visually-hidden">Electrical measurement inputs and units</caption>
+            <colgroup><col class="category-column"><col></colgroup>
+            <thead><tr><th scope="col">Category</th><th scope="col">Electrical Measurement Inputs</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Load-side voltage</th><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="VOA in volts"><mrow><mi mathvariant="normal">VOA</mi><mspace width="1em"/><mo>(</mo><mtext>V</mtext><mo>)</mo></mrow></math></td></tr>
+              <tr><th scope="row">Intermediate measurement-point voltage</th><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="VCA in volts"><mrow><mi mathvariant="normal">VCA</mi><mspace width="1em"/><mo>(</mo><mtext>V</mtext><mo>)</mo></mrow></math></td></tr>
+              <tr><th scope="row">Load-side current</th><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="IA in amperes"><mrow><mi mathvariant="normal">IA</mi><mspace width="1em"/><mo>(</mo><mtext>A</mtext><mo>)</mo></mrow></math></td></tr>
+              <tr><th scope="row">Inverter-side current</th><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="ILA in amperes"><mrow><mi mathvariant="normal">ILA</mi><mspace width="1em"/><mo>(</mo><mtext>A</mtext><mo>)</mo></mrow></math></td></tr>
+              <tr><th scope="row">Operating frequency</th><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="F in hertz"><mrow><mi>F</mi><mspace width="1em"/><mo>(</mo><mtext>Hz</mtext><mo>)</mo></mrow></math></td></tr>
+              <tr><th scope="row">Reactive power</th><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="Q in var"><mrow><mi>Q</mi><mspace width="1em"/><mo>(</mo><mtext>var</mtext><mo>)</mo></mrow></math></td></tr>
+              <tr><th scope="row">Three-phase bridge-side voltage</th><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="Vector bridge voltage in volts"><mrow><msub><mi mathvariant="bold-italic">v</mi><mtext>bridge</mtext></msub><mspace width="1em"/><mo>(</mo><mtext>V</mtext><mo>)</mo></mrow></math></td></tr>
+              <tr><th scope="row">Two branch currents</th><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="Vector currents i forty and i zero point nine in amperes"><mrow><msub><mi mathvariant="bold-italic">i</mi><mn>40</mn></msub><mo>,</mo><mspace width="0.5em"/><msub><mi mathvariant="bold-italic">i</mi><mn>0.9</mn></msub><mspace width="1em"/><mo>(</mo><mtext>A</mtext><mo>)</mo></mrow></math></td></tr>
+              <tr><th scope="row">Capacitor voltage</th><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="Vector capacitor voltage in volts"><mrow><msub><mi mathvariant="bold-italic">v</mi><mtext>Cap</mtext></msub><mspace width="1em"/><mo>(</mo><mtext>V</mtext><mo>)</mo></mrow></math></td></tr>
+              <tr><th scope="row">Time information</th><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="Time t and sampling interval delta t in seconds"><mrow><mi>t</mi><mo>,</mo><mspace width="0.5em"/><mi>Δ</mi><mi>t</mi><mspace width="1em"/><mo>(</mo><mtext>s</mtext><mo>)</mo></mrow></math></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </main>
+  </body>
+</html>

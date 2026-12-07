@@ -1,0 +1,15 @@
+.pinn-content { max-width: 1320px; }
+.comparison-figure { margin: 26px 0; }
+.comparison-figure a { display: block; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+.comparison-figure a:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
+.comparison-figure img { display: block; width: 100%; height: auto; }
+.comparison-figure figcaption { padding-top: 12px; color: var(--muted); font-size: .88rem; line-height: 1.6; }
+.comparison-table { font-variant-numeric: tabular-nums; }
+.comparison-table td:nth-child(n+3) { white-space: nowrap; }
+.comparison-table td:nth-child(3) { font-weight: 650; color: #235d50; }
+.comparison-table .test-separator > * { border-top: 2px solid #b8c9c0; }
+.table-note { font-size: .87rem; color: var(--muted); }
+@media (max-width: 560px) {
+  .comparison-table { min-width: 610px; }
+  .comparison-figure { margin: 22px 0; }
+}

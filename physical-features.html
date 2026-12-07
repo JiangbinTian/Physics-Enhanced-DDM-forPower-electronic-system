@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How physical parameters enter features, the power prior, prediction, and training losses.">
+    <title>Physical Feature Integration | Physics-guided Distillation</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="training-objectives.css">
+    <link rel="icon" href="data:,">
+  </head>
+  <body class="method-page">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Physical feature integration</p>
+        <h1>Physics-guided teacher-student distillation demo</h1>
+      </div>
+      <nav aria-label="Website pages">
+        <a href="hyperparameter-tuning.html?v=20261207">Hyperparameter Tuning</a>
+        <a href="real-time-performance.html?v=20261207">Real-Time Performance</a>
+        <a href="pinn-comparison.html?v=20261207">Comparison with PINNs</a>
+        <a href="pinn-baseline.html?v=20261207">PINN Baseline</a>
+        <a href="cross-device-generalization.html?v=20261207">Cross-Device Generalization</a>
+        <a href="extended-error-analysis.html?v=20261207">Extended error analysis</a>
+        <a href="index.html?v=20261207">Parameter tuning</a>
+        <a href="training-objectives.html?v=20261207">Training objectives</a>
+        <a href="physical-features.html?v=20261207" aria-current="page">Physical feature integration</a>
+        <a href="input-feature-tables.html?v=20261207">Input Feature Tables</a>
+      </nav>
+    </header>
+
+    <main class="method-content">
+      <article id="parameter-path" class="method-card" aria-labelledby="parameter-path-title">
+        <h2 id="parameter-path-title">1. Effects of physical parameters on features, predictions, and training losses</h2>
+        <p>Physical information enters the models through input features and the power-prior baseline. It also contributes to M1's gain-related training terms, M2's residual-related training terms, and the student's residual-distillation target. The path from physical inputs to training is summarized as follows:</p>
+        <p class="integration-path">Physical-parameter inputs → Prior prediction → Gain / residual targets → Loss calculation and model-parameter updates</p>
+        <p>Taking active-power prediction as an example, we analyze the roles of several physical-feature inputs below.</p>
+
+        <h3>Load resistance R, voltage, and current first form power estimates</h3>
+        <div class="equation" role="group" aria-label="Load conductance and voltage-resistance and current-resistance power estimates">
+          <div class="equation-scroll"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow>
+            <msub><mi>G</mi><mi>load</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi>R</mi></mfrac><mo>,</mo><mspace width="1em"/>
+            <msub><mi>Π</mi><mrow><msup><mi>V</mi><mn>2</mn></msup><mo>/</mo><mi>R</mi></mrow></msub><mo>=</mo>
+            <mfrac><msubsup><mi>V</mi><mrow><mi>rms</mi><mo>,</mo><mi>proxy</mi></mrow><mn>2</mn></msubsup><mi>R</mi></mfrac><mo>,</mo><mspace width="1em"/>
+            <msub><mi>Π</mi><mrow><mi>R</mi><msup><mi>I</mi><mn>2</mn></msup></mrow></msub><mo>=</mo><mi>R</mi><msubsup><mi>I</mi><mrow><mi>rms</mi><mo>,</mo><mi>proxy</mi></mrow><mn>2</mn></msubsup>
+          </mrow></math></div>
+        </div>
+        <p>In addition, the sampled voltages and currents are used to construct a cycle-averaged power estimate <math><msub><mi>Π</mi><mi>vi</mi></msub></math>.</p>
+        <p>These quantities provide power information from load conductance, voltage-resistance relationships, current-resistance relationships, and voltage-current relationships, respectively. They are estimate features used to establish the physical prior.</p>
+        <p>For example, <math><msub><mi>Π</mi><mrow><msup><mi>V</mi><mn>2</mn></msup><mo>/</mo><mi>R</mi></mrow></msub></math> reflects the joint influence of voltage and load resistance on the power level.</p>
+      </article>
+
+      <article id="parameterized-features" class="method-card" aria-labelledby="parameterized-features-title">
+        <h2 id="parameterized-features-title">Inductance, capacitance, and damping resistance extend the power prior</h2>
+        <p>Taking the inductance-parameterized model as an example, define:</p>
+        <div class="equation" role="group" aria-label="Inductance normalized by its nominal value">
+          <div class="equation-scroll"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow>
+            <mi>ℓ</mi><mo>=</mo><mfrac><msub><mi>L</mi><mi>f</mi></msub><msub><mi>L</mi><mrow><mi>f</mi><mo>,</mo><mn>0</mn></mrow></msub></mfrac>
+          </mrow></math></div>
+        </div>
+        <p>The features used by the prior include:</p>
+        <div class="equation" role="group" aria-label="Relative inductance, deviation, reciprocal, and interaction features">
+          <div class="equation-scroll"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow>
+            <mi>ℓ</mi><mo>,</mo><mspace width="1em"/><mi>ℓ</mi><mo>−</mo><mn>1</mn><mo>,</mo><mspace width="1em"/>
+            <mfrac><mn>1</mn><mi>ℓ</mi></mfrac><mo>,</mo><mspace width="1em"/><mi>ℓ</mi><msub><mi>G</mi><mi>load</mi></msub><mo>,</mo><mspace width="1em"/>
+            <mi>ℓ</mi><msub><mi>Π</mi><mrow><msup><mi>V</mi><mn>2</mn></msup><mo>/</mo><mi>R</mi></mrow></msub>
+          </mrow></math></div>
+        </div>
+        <p>The first three features describe the inductance parameter condition, while the last two describe interactions between inductance, the load, and the power estimate. Thus, the same voltage-load power relationship can yield different physical-prior baselines under different inductance values.</p>
+        <p>The capacitance- and damping-resistance-parameterized models use a similar approach. Their relative values <math><mfrac><msub><mi>C</mi><mi>f</mi></msub><msub><mi>C</mi><mrow><mi>f</mi><mo>,</mo><mn>0</mn></mrow></msub></mfrac></math> and <math><mfrac><msub><mi>R</mi><mi>d</mi></msub><msub><mi>R</mi><mrow><mi>d</mi><mo>,</mo><mn>0</mn></mrow></msub></mfrac></math> are used to construct relative-value, deviation, reciprocal, and interaction features. During training, the model uses these three groups of physical-parameter features together.</p>
+      </article>
+
+      <article id="power-prior" class="method-card" aria-labelledby="power-prior-title">
+        <h2 id="power-prior-title">Calculation of the power prior</h2>
+        <p>These features are assembled into the vector <math><msub><mi mathvariant="bold">φ</mi><mi>P</mi></msub></math> and standardized using the training-set mean and standard deviation:</p>
+        <div class="equation" role="group" aria-label="Power-feature vector standardized using training-set statistics">
+          <div class="equation-scroll"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow>
+            <msub><mover><mi mathvariant="bold">φ</mi><mo>¯</mo></mover><mi>P</mi></msub><mo>=</mo>
+            <mfrac><mrow><msub><mi mathvariant="bold">φ</mi><mi>P</mi></msub><mo>−</mo><msub><mi mathvariant="bold">μ</mi><mi>train</mi></msub></mrow><msub><mi mathvariant="bold">σ</mi><mi>train</mi></msub></mfrac>
+          </mrow></math></div>
+        </div>
+        <p>The regression coefficients are then fitted using only the training-set power labels, giving:</p>
+        <div class="equation" role="group" aria-label="Power prior obtained from fitted regression coefficients and standardized features">
+          <div class="equation-scroll"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow>
+            <msub><mi>P</mi><mi>phy</mi></msub><mo>=</mo><mi>b</mi><mo>+</mo><msup><mi mathvariant="bold">a</mi><mi>T</mi></msup><msub><mover><mi mathvariant="bold">φ</mi><mo>¯</mo></mover><mi>P</mi></msub>
+          </mrow></math></div>
+        </div>
+        <p>Here, <math><mi mathvariant="bold">a</mi></math> and <math><mi>b</mi></math> are the fitted coefficients. They determine the contributions of the power estimates and parameter-related features to the physical-prior power baseline.</p>
+        <p>Thus, the complete logic is as follows: voltage, current, and load resistance provide information about the power level; inductance, capacitance, and damping resistance provide device-parameter conditions. Together, this information forms the physical-information input features for power. Regression on the training set produces <math><msub><mi>P</mi><mi>phy</mi></msub></math>, which is then further corrected by the gain of M1 or the residual of M2.</p>
+      </article>
+    </main>
+  </body>
+</html>

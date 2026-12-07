@@ -1,0 +1,16 @@
+.generalization-content { max-width: 1320px; }
+.generalization-figure { margin: 26px 0; }
+.generalization-figure a { display: block; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+.generalization-figure a:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
+.generalization-figure img { display: block; width: 100%; height: auto; }
+.generalization-figure figcaption { padding-top: 12px; color: var(--muted); font-size: .88rem; line-height: 1.6; }
+.split-table, .ablation-table { font-variant-numeric: tabular-nums; }
+.split-table td:last-child { text-align: center; }
+.ablation-table thead th { line-height: 1.55; vertical-align: bottom; }
+.ablation-table tbody td { text-align: right; white-space: nowrap; }
+.table-note { font-size: .87rem; color: var(--muted); }
+@media (max-width: 560px) {
+  .split-table { min-width: 500px; }
+  .ablation-table { min-width: 690px; }
+  .generalization-figure { margin: 22px 0; }
+}

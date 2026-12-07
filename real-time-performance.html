@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Load-transition prediction errors, dSPACE student inference timing, and the computational cost of the M3 teacher and LSTM-4 student.">
+    <title>Real-Time Performance | Physics-guided Distillation</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="training-objectives.css">
+    <link rel="stylesheet" href="real-time-performance.css">
+    <link rel="icon" href="data:,">
+  </head>
+  <body class="method-page">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Real-time performance</p>
+        <h1>Physics-guided teacher-student distillation demo</h1>
+      </div>
+      <nav aria-label="Website pages">
+        <a href="hyperparameter-tuning.html?v=20261207">Hyperparameter Tuning</a>
+        <a href="real-time-performance.html?v=20261207" aria-current="page">Real-Time Performance</a>
+        <a href="pinn-comparison.html?v=20261207">Comparison with PINNs</a>
+        <a href="pinn-baseline.html?v=20261207">PINN Baseline</a>
+        <a href="cross-device-generalization.html?v=20261207">Cross-Device Generalization</a>
+        <a href="extended-error-analysis.html?v=20261207">Extended error analysis</a>
+        <a href="index.html?v=20261207">Parameter tuning</a>
+        <a href="training-objectives.html?v=20261207">Training objectives</a>
+        <a href="physical-features.html?v=20261207">Physical feature integration</a>
+        <a href="input-feature-tables.html?v=20261207">Input Feature Tables</a>
+      </nav>
+    </header>
+
+    <main class="method-content realtime-content">
+      <article id="load-transition-errors" class="method-card" aria-labelledby="load-transition-title">
+        <h2 id="load-transition-title">1. Prediction errors during load changes</h2>
+        <p id="error-introduction">The prediction-accuracy evaluation and dSPACE inference timing use the same power student model, with identical network architecture, trained weights, normalization coefficients, physical prior, and residual coefficient. The two tests assess the model's prediction accuracy and execution efficiency, respectively.</p>
+
+        <div class="example-table-wrap">
+          <table id="transition-metrics" class="example-table result-table transition-table">
+            <caption>Prediction-error metrics for the two load-change scenarios</caption>
+            <thead>
+              <tr><th scope="col">Prediction target</th><th scope="col">Test</th><th scope="col">RMSE</th><th scope="col">Peak transient<br>absolute error</th><th scope="col">First recovery<br>time</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Phase-A current</th><td>Test1</td><td>0.2580 A</td><td>1.4837 A</td><td>62.6 ms</td></tr>
+              <tr><th scope="row">Phase-A current</th><td>Test2</td><td>0.1094 A</td><td>3.9558 A</td><td>34.7 ms</td></tr>
+              <tr><th scope="row">Power</th><td>Test1</td><td>25.0870 W</td><td>1321.0700 W</td><td>11.3 ms</td></tr>
+              <tr><th scope="row">Power</th><td>Test2</td><td>32.1778 W</td><td>2223.3290 W</td><td>7.9 ms</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p id="metric-definitions" class="table-note">RMSE uses the full replay record. Peak transient error is the largest absolute error within 20 ms after the load change. First recovery is the first entry into a 5% step-change error band that is maintained for 20 ms; for current, the band is based on the change in waveform amplitude.</p>
+
+        <figure id="load-step-waveforms" class="result-figure waveform-figure">
+          <a href="figures/realtime_load_step_waveforms.png" target="_blank" rel="noopener" aria-label="Open the load-change waveforms at their original size">
+            <img src="figures/realtime_load_step_waveforms.png" alt="Measured and student-predicted phase-A current and power: Test1 increases the load from 115 ohms to 38.33 ohms, and Test2 decreases it from 28.75 ohms to 115 ohms.">
+          </a>
+          <figcaption id="waveform-caption">Student predictions and measured waveforms during (a) the Test1 load-increase step, 115 Ω to 38.33 Ω, and (b) the Test2 load-decrease step, 28.75 Ω to 115 Ω.</figcaption>
+        </figure>
+
+        <p id="transient-analysis">The two tests show different transient behavior. In Test2, both current and power have larger peak transient errors than in Test1, but shorter first recovery times. The waveforms therefore show a larger peak followed by faster recovery. Despite its larger current spike, Test2 has a lower current RMSE, indicating that this brief spike does not produce a larger full-record error. Its power RMSE is higher, reflecting the greater contribution of the power transient to the overall error.</p>
+        <p id="recovery-analysis">Power first meets the recovery criterion after 11.3 ms in Test1 and 7.9 ms in Test2, whereas current requires 62.6 ms and 34.7 ms, respectively. Current prediction therefore takes longer to meet the recovery criterion after the load change.</p>
+      </article>
+
+      <article id="computational-performance" class="method-card" aria-labelledby="computational-title">
+        <h2 id="computational-title">2. Computational cost and dSPACE inference timing</h2>
+
+        <figure id="dspace-timing" class="result-figure timing-figure">
+          <a href="figures/realtime_student_inference_timing.png" target="_blank" rel="noopener" aria-label="Open the dSPACE inference-timing screenshot at its original size">
+            <img src="figures/realtime_student_inference_timing.png" width="678" height="464" alt="dSPACE timing of 100 student inference calls: mean 63.1515 microseconds, minimum 63.0909 microseconds, and observed maximum 66.5465 microseconds.">
+          </a>
+          <figcaption id="timing-caption">dSPACE timing results for 100 inference calls of the selected 641-parameter LSTM-4 power student.</figcaption>
+        </figure>
+
+        <div class="example-table-wrap">
+          <table id="teacher-student-cost" class="example-table result-table cost-table">
+            <caption>Computational comparison of the M3 teacher and the LSTM-4 power student</caption>
+            <thead>
+              <tr><th scope="col">Metric</th><th scope="col">M3 teacher</th><th scope="col">Distilled LSTM-4 student</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Parameters</th><td>66,114</td><td>641</td></tr>
+              <tr><th scope="row">Weight-matrix MACs per prediction</th><td>110,700,960 MACs</td><td>23,700 MACs</td></tr>
+              <tr><th scope="row">Inference time per prediction</th><td>221.402 ms <span class="evidence-label">(estimated)</span></td><td>63.15 μs <span class="evidence-label">(measured mean)</span></td></tr>
+              <tr><th scope="row">Evaluation sampling period</th><td>100 μs</td><td>100 μs</td></tr>
+              <tr><th scope="row">Inference time / sampling period</th><td>221,401.92% <span class="evidence-label">(estimated)</span></td><td>63.15% <span class="evidence-label">(measured mean)</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p id="cost-definitions" class="table-note">MAC counts include LSTM and dense-layer weight-matrix operations. The teacher count includes 30 MC-dropout passes per branch, and its inference time is estimated at 500 MACs/μs. The student inference time is measured on dSPACE.</p>
+
+        <p id="timing-analysis">Across 100 timed inference calls on dSPACE, the selected LSTM-4 student has a mean inference time of 63.15 μs, occupying 63.15% of the 100 μs sampling period. The observed maximum is approximately 66.55 μs, also below the sampling period. The student therefore completes network inference within the configured cycle in this test.</p>
+        <p id="compression-analysis">Compared with the M3 teacher, the student reduces the parameter count from 66,114 to 641, a reduction of 99.03%. The weight-matrix MAC count per prediction falls from 110,700,960 to 23,700, a reduction of approximately 99.98%.</p>
+        <p id="computational-conclusion">The teacher evaluates two branches with repeated MC-dropout passes, whereas the student requires only one forward pass through a small network. The operation counts quantify the model compression, and the dSPACE timing establishes the actual execution time of the selected student.</p>
+      </article>
+    </main>
+  </body>
+</html>

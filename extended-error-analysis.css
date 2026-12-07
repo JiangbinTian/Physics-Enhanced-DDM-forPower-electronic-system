@@ -1,0 +1,5 @@
+.heatmap-card h2 { margin-top: 0; }
+.error-heatmap { margin: 24px 0 0; text-align: center; }
+.error-heatmap a { display: inline-block; max-width: 100%; }
+.error-heatmap img { display: block; width: 100%; max-width: 865px; height: auto; background: #fff; }
+.error-heatmap a:focus-visible { outline: 3px solid var(--green); outline-offset: 5px; }

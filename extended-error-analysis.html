@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Extended error analysis of interpolation, extrapolation, and parameter-variation tests using seven evaluation metrics.">
+    <title>Extended Error Analysis | Physics-guided Distillation</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="training-objectives.css">
+    <link rel="stylesheet" href="extended-error-analysis.css">
+    <link rel="icon" href="data:,">
+  </head>
+  <body class="method-page">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Extended error analysis</p>
+        <h1>Physics-guided teacher-student distillation demo</h1>
+      </div>
+      <nav aria-label="Website pages">
+        <a href="hyperparameter-tuning.html?v=20261207">Hyperparameter Tuning</a>
+        <a href="real-time-performance.html?v=20261207">Real-Time Performance</a>
+        <a href="pinn-comparison.html?v=20261207">Comparison with PINNs</a>
+        <a href="pinn-baseline.html?v=20261207">PINN Baseline</a>
+        <a href="cross-device-generalization.html?v=20261207">Cross-Device Generalization</a>
+        <a href="extended-error-analysis.html?v=20261207" aria-current="page">Extended error analysis</a>
+        <a href="index.html?v=20261207">Parameter tuning</a>
+        <a href="training-objectives.html?v=20261207">Training objectives</a>
+        <a href="physical-features.html?v=20261207">Physical feature integration</a>
+        <a href="input-feature-tables.html?v=20261207">Input Feature Tables</a>
+      </nav>
+    </header>
+
+    <main class="method-content">
+      <section class="method-card heatmap-card" aria-labelledby="analysis-title">
+        <h2 id="analysis-title">Extended error analysis</h2>
+        <figure class="error-heatmap">
+          <a href="figures/extended_error_metrics_heatmap.png" target="_blank" rel="noopener" aria-label="Open the seven-metric heatmap at its original size">
+            <img src="figures/extended_error_metrics_heatmap.png" width="865" height="977" alt="Heatmaps of RMSE, MSE, R-squared, MSRE, RMSRE, RMSPE, and MAPE for M1, M2, and M3 across Test1–Test4, line resistance +20%, filter inductance −20%, filter capacitance −5%, and capacitance −5% with damping resistance +10%.">
+          </a>
+        </figure>
+      </section>
+
+      <article id="interpolation" class="method-card" aria-labelledby="interpolation-title">
+        <h2 id="interpolation-title">2. Interpolation tests</h2>
+        <p>In Test1 and Test2, prediction errors are mainly concentrated around the load transition, while subsequent steady-state predictions are relatively accurate. In Test1, all three models have an RMSE of approximately 25 W and a MAPE of approximately 0.24%. Together with the time-domain curves, these results show that the relatively large overall squared error mainly arises from short transient deviations. This characteristic is more pronounced in Test2: the true power briefly drops to approximately 87.71 W during the load transition, considerably increasing the prediction error relative to the actual power at that instant. Although M2 has a lower RMSE and MAPE, its RMSPE reaches 7.00%, indicating that its overall prediction performance is good but that a few large transient relative errors remain. Therefore, the main issue in these two interpolation tests is prediction accuracy at the switching instant, rather than persistent deviations during steady-state operation.</p>
+      </article>
+
+      <article id="extrapolation" class="method-card" aria-labelledby="extrapolation-title">
+        <h2 id="extrapolation-title">3. Extrapolation tests</h2>
+        <p>The errors in Test3 and Test4 are likewise mainly concentrated around the load transition and the subsequent recovery process, with relatively small deviations during steady-state operation. The MAPE values of M3 in the two tests are 0.156% and 0.217%, respectively, indicating that the model maintains low relative errors during most of the operating period. Compared with Test3, the RMSE in Test4 increases from 16.18 W to 38.04 W. Together with the time-domain curves, this mainly reflects the more pronounced transient prediction deviations in Test4. In addition, although the RMSE in Test4 is higher than that in Test2, its RMSPE is lower, showing that the low-power state during the transition in Test2 amplifies the relative errors more strongly. Thus, under extrapolation conditions, the error magnitude depends not only on transient prediction deviations but also on the corresponding power level.</p>
+      </article>
+
+      <article id="parameter-variation" class="method-card" aria-labelledby="parameter-variation-title">
+        <h2 id="parameter-variation-title">4. Parameter-variation tests</h2>
+        <p>Different parameter variations produce different error distributions. When the line resistance increases by 20%, all three models have an RMSE of approximately 41 W and a MAPE of approximately 1.85%. Together with the persistent positive deviation after the step, these results indicate that the error in this test arises not only from the short transient but also from the sustained effect of steady-state mismatch. Since M1 and M2 have deviations in the same direction, fusion also has difficulty eliminating them completely.</p>
+        <p>In contrast, in the C<sub>f</sub> −5% test, M3 has an RMSE of 21.99 W but a MAPE of only 0.160%. Its errors mainly arise from short spikes around the transition, then gradually decrease and remain at a low level. The L<sub>f</sub> −20% and C<sub>f</sub> −5% + R<sub>d</sub> +10% tests both have low RMSE and MAPE values, indicating that transient deviations have a relatively small effect on the overall results and that steady-state predictions are also relatively accurate. M3 achieves the lowest RMSE and RMSPE in these two tests, demonstrating the improvement in overall squared error provided by fusion.</p>
+      </article>
+
+      <article id="conclusion" class="method-card" aria-labelledby="conclusion-title">
+        <h2 id="conclusion-title">Overall conclusion</h2>
+        <p>Together, the heatmaps and time-domain curves show that the larger errors in the interpolation, extrapolation, and capacitance-drift tests mainly arise from short load transitions, whereas the line-resistance variation also introduces a persistent steady-state deviation. Therefore, improving transient prediction accuracy is the priority for the former tests, while further reducing steady-state mismatch caused by parameter variations is required for the latter.</p>
+      </article>
+    </main>
+  </body>
+</html>

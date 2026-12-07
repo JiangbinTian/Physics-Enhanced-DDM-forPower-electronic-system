@@ -1,0 +1,15 @@
+.hyperparameter-content { max-width: 1160px; }
+.numeric-table td { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.numeric-table thead th:not(:first-child) { text-align: right; }
+.numeric-table tbody th { background: transparent; font-weight: 600; }
+.tuning-figure { margin: 28px 0; }
+.tuning-figure a { display: block; }
+.tuning-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; background: white; }
+.tuning-figure figcaption { margin-top: 10px; color: var(--muted); font-size: .87rem; line-height: 1.6; }
+.tuning-conclusions { padding-left: 24px; line-height: 1.75; }
+.tuning-conclusions li { margin-bottom: 12px; }
+@media (max-width: 560px) {
+  .numeric-table { font-size: .86rem; }
+  .numeric-table th, .numeric-table td { padding: 10px; }
+  .tuning-figure { margin: 22px 0; }
+}

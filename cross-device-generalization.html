@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How joint training across inductance values and parameter-related physical information support generalization to unseen device parameters, with a matched M3 ablation comparison.">
+    <title>Cross-Device Generalization | Physics-guided Distillation</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="training-objectives.css">
+    <link rel="stylesheet" href="cross-device-generalization.css">
+    <link rel="icon" href="data:,">
+  </head>
+  <body class="method-page">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Cross-Device Generalization</p>
+        <h1>Physics-guided teacher-student distillation demo</h1>
+      </div>
+      <nav aria-label="Website pages">
+        <a href="hyperparameter-tuning.html?v=20261207">Hyperparameter Tuning</a>
+        <a href="real-time-performance.html?v=20261207">Real-Time Performance</a>
+        <a href="pinn-comparison.html?v=20261207">Comparison with PINNs</a>
+        <a href="pinn-baseline.html?v=20261207">PINN Baseline</a>
+        <a href="cross-device-generalization.html?v=20261207" aria-current="page">Cross-Device Generalization</a>
+        <a href="extended-error-analysis.html?v=20261207">Extended error analysis</a>
+        <a href="index.html?v=20261207">Parameter tuning</a>
+        <a href="training-objectives.html?v=20261207">Training objectives</a>
+        <a href="physical-features.html?v=20261207">Physical feature integration</a>
+        <a href="input-feature-tables.html?v=20261207">Input Feature Tables</a>
+      </nav>
+    </header>
+
+    <main class="method-content generalization-content">
+      <article id="parameter-training" class="method-card" aria-labelledby="parameter-training-title">
+        <h2 id="parameter-training-title">1. Multi-parameter joint training and independent testing</h2>
+        <p>For the filter-inductance experiment, the training set contains simulated trajectories at nine inductance values: 20, 30, 34, 38, 40, 42, 46, 50, and 60 mH. These datasets jointly train the same M1 and M2 branches. The normalized inductance is supplied together with electrical measurements and other physical features, allowing the models to learn how device-parameter changes affect the system response.</p>
+
+        <div class="example-table-wrap">
+          <table id="inductance-split" class="example-table split-table">
+            <caption>Inductance values used for training and independent testing</caption>
+            <thead>
+              <tr><th scope="col">Dataset</th><th scope="col">Filter inductance (mH)</th><th scope="col">Number of values</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Joint training</th><td>20, 30, 34, 38, 40, 42, 46, 50, 60</td><td>9</td></tr>
+              <tr><th scope="row">Independent testing</th><td>32, 48</td><td>2</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Testing uses separate simulation trajectories at 32 mH and 48 mH, neither of which appears in the training set. Each test supplies its corresponding inductance, electrical measurements, and physical features to the trained models, with the model weights held fixed. The test trajectories are excluded from network training, power-prior fitting, normalization fitting, and model selection. This evaluates generalization to unseen parameter values within the 20–60 mH training range.</p>
+      </article>
+
+      <article id="parameter-physics" class="method-card" aria-labelledby="parameter-physics-title">
+        <h2 id="parameter-physics-title">2. How physical information supports parameter generalization</h2>
+        <p>Multi-parameter training provides data coverage across parameter variations. Physical inputs and electrical relationships further help the models connect the parameters of the current device to its response. For example, inductance affects the rate at which current changes during a transient, as described by the inductor voltage–current relation:</p>
+
+        <div class="equation" aria-label="Inductor voltage-current relationship">
+          <div class="equation-scroll">
+            <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="v sub L equals L sub f times the derivative of i sub L with respect to time">
+              <msub><mi>v</mi><mi>L</mi></msub><mo>=</mo><msub><mi>L</mi><mi>f</mi></msub>
+              <mfrac><mrow><mi mathvariant="normal">d</mi><msub><mi>i</mi><mi>L</mi></msub></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac>
+            </math>
+          </div>
+        </div>
+
+        <p>This relationship explains why the same load change can produce different transient responses at different inductances. Explicit inductance inputs, derived features, and parameter-related power-prior terms help distinguish those responses. Starting from the resulting power baseline, M1 learns a gain adjustment and M2 learns a residual correction.</p>
+        <p>A matched ablation uses the same multi-inductance training datasets and compares two configurations. The configuration without inductance-related information removes the inductance value, its derived features, and the inductance-related terms in the power prior. Other physical features and the modeling structure are retained.</p>
+      </article>
+
+      <article id="inductance-results" class="method-card" aria-labelledby="inductance-results-title">
+        <h2 id="inductance-results-title">3. Prediction results at unseen inductance values</h2>
+        <figure class="generalization-figure">
+          <a href="figures/m3_lf_information_ablation.svg" target="_blank" rel="noopener" aria-label="Open the full-size vector comparison of M3 with and without inductance-related information">
+            <img src="figures/m3_lf_information_ablation.png" width="5400" height="2472" alt="Two-row, three-column comparison of M3 predictions with and without inductance-related information. The top row is 32 mH and the bottom row is 48 mH. Columns show the full power trajectory, a load-switch detail, and transient prediction error. Blue dashed curves retain inductance information, orange dashed curves remove it, and the black solid curve is the reference.">
+          </a>
+          <figcaption>Top row: 32 mH. Bottom row: 48 mH. From left to right: full-trajectory power prediction, load-switch detail, and prediction error. Detail panels cover 0.997–1.020 s. Error is prediction minus reference. The reference is solid; both M3 curves are dashed. Click the figure to view the full-size vector version.</figcaption>
+        </figure>
+
+        <div class="example-table-wrap">
+          <table id="inductance-rmse" class="example-table ablation-table" aria-describedby="inductance-rmse-definition">
+            <caption>Effect of inductance-related information on M3 prediction RMSE</caption>
+            <thead>
+              <tr><th scope="col">Test inductance</th><th scope="col">M3 without inductance-related information<br>RMSE (W)</th><th scope="col">M3 with inductance-related information<br>RMSE (W)</th><th scope="col">RMSE reduction</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">32 mH</th><td>7.24</td><td>4.43</td><td>38.91%</td></tr>
+              <tr><th scope="row">48 mH</th><td>8.24</td><td>6.52</td><td>20.92%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p id="inductance-rmse-definition" class="table-note">RMSE is evaluated over the full trajectory, 0.3059–2.00 s. Reductions are calculated from the unrounded RMSE values.</p>
+
+        <p>Under the same multi-parameter training conditions, retaining inductance-related physical information reduces M3's full-trajectory RMSE from 7.24 W to 4.43 W at 32 mH and from 8.24 W to 6.52 W at 48 mH, corresponding to reductions of 38.91% and 20.92%. The steady-state predictions are similar, while the main improvement occurs during the load-switch transient. This is consistent with the role of inductance in shaping the dynamic response: with inductance-related information, the predictions track the reference more closely and transient errors decrease.</p>
+        <p>These results show that parameter-related physical inputs and power-prior terms help the models learn how inductance changes affect the system dynamics. They provide an additional generalization benefit beyond the data coverage supplied by multi-parameter training, improving predictions at previously unseen parameter values.</p>
+      </article>
+    </main>
+  </body>
+</html>

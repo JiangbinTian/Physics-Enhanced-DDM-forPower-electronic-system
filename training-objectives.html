@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Physical-prior-assisted gain learning, residual learning, and teacher-student distillation: prediction structures and training objectives.">
+    <title>Training Objectives | Physics-guided Distillation</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="training-objectives.css">
+    <link rel="icon" href="data:,">
+  </head>
+  <body class="method-page">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Training objectives</p>
+        <h1>Physics-guided teacher-student distillation demo</h1>
+      </div>
+      <nav aria-label="Website pages">
+        <a href="hyperparameter-tuning.html?v=20261207">Hyperparameter Tuning</a>
+        <a href="real-time-performance.html?v=20261207">Real-Time Performance</a>
+        <a href="pinn-comparison.html?v=20261207">Comparison with PINNs</a>
+        <a href="pinn-baseline.html?v=20261207">PINN Baseline</a>
+        <a href="cross-device-generalization.html?v=20261207">Cross-Device Generalization</a>
+        <a href="extended-error-analysis.html?v=20261207">Extended error analysis</a>
+        <a href="index.html?v=20261207">Parameter tuning</a>
+        <a href="training-objectives.html?v=20261207" aria-current="page">Training objectives</a>
+        <a href="physical-features.html?v=20261207">Physical feature integration</a>
+        <a href="input-feature-tables.html?v=20261207">Input Feature Tables</a>
+      </nav>
+    </header>
+
+    <main class="method-content">
+      <article id="m1" class="method-card" aria-labelledby="m1-title">
+        <h2 id="m1-title">1. M1: Physical-prior-assisted gain learning</h2>
+        <p>For active-power prediction, M1 uses the power prior constructed from physical information as its baseline. The neural network learns a multiplicative gain:</p>
+        <div class="equation" role="group" aria-label="M1 prediction: physical prior multiplied by a learned gain">
+          <div class="equation-scroll"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow>
+            <msubsup><mi>P̂</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><mi>M1</mi></msubsup><mo>=</mo>
+            <msub><mi>P</mi><mrow><mi>phy</mi><mo>,</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub>
+            <msub><mi>g</mi><msub><mi>θ</mi><mi>D</mi></msub></msub><mo>(</mo><msubsup><mi>Z</mi><mi>k</mi><mi>phy</mi></msubsup><mo>)</mo>
+          </mrow></math></div>
+        </div>
+        <p>The training loss is:</p>
+        <div class="equation" role="group" aria-label="M1 loss: Huber power error, supervised gain error, and gain-to-one penalty">
+          <div class="equation-scroll"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow>
+            <msub><mi>ℒ</mi><mi>M1</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mo>[</mo>
+            <msub><mi>H</mi><mn>0.045</mn></msub><mo>(</mo><msubsup><mi>P̃̂</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><mi>M1</mi></msubsup><mo>−</mo><msub><mi>P̃</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>)</mo>
+            <mo>+</mo><mn>0.05</mn><msup><mrow><mo>(</mo><msub><mi>g̃</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>g̃</mi><mrow><mi>target</mi><mo>,</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>)</mo></mrow><mn>2</mn></msup>
+            <mo>+</mo><mn>0.04</mn><msup><mrow><mo>(</mo><msub><mi>g̃</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>g̃</mi><mn>1</mn></msub><mo>)</mo></mrow><mn>2</mn></msup><mo>]</mo>
+          </mrow></math></div>
+        </div>
+        <p>Here, <math><msub><mi>H</mi><mi>δ</mi></msub></math> denotes the Huber loss, and a tilde denotes a normalized variable. The supervised gain <math><msub><mi>g</mi><mi>target</mi></msub></math> is constructed from measured power and the prior; <math><msub><mi>g̃</mi><mn>1</mn></msub></math> is the normalized value corresponding to a gain of 1.</p>
+        <p>The key quantity here is <math><msub><mi>g</mi><msub><mi>θ</mi><mi>D</mi></msub></msub></math>, which represents the ratio of the M1 output to the physical prior.</p>
+        <p>When the predicted gain is 1, the physical prior is retained unchanged. A gain of 1.1 adjusts the prior upward by 10%, whereas a gain of 0.9 adjusts it downward by 10%. For example, if the physical prior is 1,000 W, the M1 outputs for gains of 1.1 and 0.9 are 1,100 W and 900 W, respectively.</p>
+        <p>The first term makes the power prediction approach the measured value. The second term adjusts the gain toward the target gain constructed from the measured power and the physical prior. The third term is a penalty intended to prevent the final result from deviating excessively from the physical prior. Because a gain of 1 retains the prior as the final M1 output, this term imposes a stronger constraint on departures from the prior.</p>
+        <p>Thus, the physical prior is retained in M1, as defined above, and a gain is then used to adjust the final M1 output to fit the measured response.</p>
+      </article>
+
+      <article id="m2" class="method-card" aria-labelledby="m2-title">
+        <h2 id="m2-title">2. M2: Physical-prior-assisted residual learning</h2>
+        <p>M2 combines the power prior with a residual correction learned by the neural network:</p>
+        <div class="equation" role="group" aria-label="M2 prediction: physical prior plus a learned residual correction">
+          <div class="equation-scroll"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow>
+            <msubsup><mi>P̂</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><mi>M2</mi></msubsup><mo>=</mo><msub><mi>P</mi><mrow><mi>phy</mi><mo>,</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>r</mi><msub><mi>θ</mi><mi>R</mi></msub></msub><mo>(</mo><msubsup><mi>Z</mi><mi>k</mi><mi>phy</mi></msubsup><mo>)</mo>
+          </mrow></math></div>
+        </div>
+        <p>The training loss is:</p>
+        <div class="equation" role="group" aria-label="M2 loss: Huber power error plus a residual-magnitude penalty">
+          <div class="equation-scroll"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow>
+            <msub><mi>ℒ</mi><mi>M2</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mo>[</mo>
+            <msub><mi>H</mi><mn>0.05</mn></msub><mo>(</mo><msubsup><mi>P̃̂</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><mi>M2</mi></msubsup><mo>−</mo><msub><mi>P̃</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>)</mo><mo>+</mo><mn>0.25</mn><msubsup><mi>r̃</mi><mrow><msub><mi>θ</mi><mi>R</mi></msub><mo>,</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow><mn>2</mn></msubsup><mo>]</mo>
+          </mrow></math></div>
+        </div>
+        <p>The residual with a tilde is expressed in the normalized power space. The first term measures the discrepancy between the final M2 prediction and measured power; the second penalizes the correction magnitude.</p>
+        <p>The network therefore needs to reduce prediction error while avoiding excessive departure from the physical prior. The purpose of the residual penalty is to evaluate the predicted power relative to the prior. In M2, the physical prior first provides a result, which is then corrected by the residual. This is why we refer to M2 as the physics-dominated model.</p>
+      </article>
+
+      <article id="distillation" class="method-card" aria-labelledby="distillation-title">
+        <h2 id="distillation-title">3. Fusion teacher and student model</h2>
+        <p>M1 learns a relative gain, whereas M2 learns an additive residual correction. M3 combines the predictions of the two trained branches using credibility-based weights. Its output serves as the teacher prediction:</p>
+        <div class="equation" role="group" aria-label="Teacher prediction: credibility-weighted M1 and M2 means">
+          <div class="equation-scroll"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow>
+            <msubsup><mi>P̂</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><mi>T</mi></msubsup><mo>=</mo>
+            <msub><mi>w</mi><mrow><mi>M1</mi><mo>,</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><msub><mi>μ</mi><mrow><mi>M1</mi><mo>,</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>+</mo>
+            <msub><mi>w</mi><mrow><mi>M2</mi><mo>,</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><msub><mi>μ</mi><mrow><mi>M2</mi><mo>,</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub>
+          </mrow></math></div>
+        </div>
+        <p>The student learns the teacher model's correction relative to the physical prior, including both the M1 and M2 formulations. Its distillation target is:</p>
+        <div class="equation" role="group" aria-label="Distillation target: teacher prediction minus the physical prior">
+          <div class="equation-scroll"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow>
+            <msub><mi>r̂</mi><mrow><mi>T</mi><mo>,</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msubsup><mi>P̂</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><mi>T</mi></msubsup><mo>−</mo><msub><mi>P</mi><mrow><mi>phy</mi><mo>,</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub>
+          </mrow></math></div>
+        </div>
+        <p>The corresponding residual-distillation loss is:</p>
+        <div class="equation" role="group" aria-label="Distillation loss: mean squared error between student and teacher residuals">
+          <div class="equation-scroll"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow>
+            <msub><mi>ℒ</mi><mi>KD</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi>N</mi></mfrac><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover>
+            <msup><mrow><mo>(</mo><msub><mi>r̃</mi><mrow><msub><mi>θ</mi><mi>S</mi></msub><mo>,</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>r̃̂</mi><mrow><mi>T</mi><mo>,</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>)</mo></mrow><mn>2</mn></msup>
+          </mrow></math></div>
+        </div>
+        <p>Thus, the physical prior participates in the construction of M3 and indirectly in the construction of the lightweight distilled model. Since the teacher and student share the same inputs, physical information remains a necessary input feature when the lightweight student is used.</p>
+        <p>In summary, the physical-information features in this work mainly participate in the construction of the M1 and M2 losses, which yield gain and absolute-amplitude corrections, respectively. The M3 model is then constructed using physical-information inputs, and knowledge distillation is used to obtain the lightweight student from M3. Physical-information features are therefore necessary inputs and play an important role in all three parts described above.</p>
+      </article>
+
+    </main>
+  </body>
+</html>

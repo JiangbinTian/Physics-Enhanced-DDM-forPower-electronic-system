@@ -1,0 +1,25 @@
+.realtime-content { max-width: 1120px; }
+.realtime-content h2 { margin-top: 0; }
+.result-table { font-variant-numeric: tabular-nums; }
+.result-table tbody th { background: transparent; font-weight: 500; }
+.result-table td { white-space: nowrap; }
+.result-table tbody tr:nth-child(even) { background: #f8faf7; }
+.transition-table { min-width: 670px; }
+.transition-table td:nth-child(n + 3) { text-align: right; }
+.transition-table th:nth-child(n + 3) { text-align: right; }
+.cost-table { min-width: 670px; }
+.cost-table td { text-align: right; }
+.cost-table thead th:not(:first-child) { text-align: right; }
+.evidence-label { color: var(--muted); font-size: .86em; }
+.realtime-content .table-note { font-size: .86rem; line-height: 1.6; margin: -6px 0 24px; }
+.result-figure { margin: 28px auto; background: #fff; }
+.result-figure a { display: block; }
+.result-figure img { display: block; width: 100%; height: auto; }
+.result-figure figcaption { padding: 13px 0 0; line-height: 1.55; }
+.waveform-figure { max-width: 800px; }
+.timing-figure { max-width: 678px; }
+.result-figure a:focus-visible { outline: 3px solid var(--green); outline-offset: 5px; }
+@media (max-width: 560px) {
+  .result-figure { margin: 22px auto; }
+  .result-table { font-size: .88rem; }
+}

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How M2 and a soft-constrained PINN use physical information, with interpolation and extrapolation power-prediction results and state-level analysis.">
+    <title>Comparison with PINNs | Physics-guided Distillation</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="training-objectives.css">
+    <link rel="stylesheet" href="pinn-comparison.css">
+    <link rel="icon" href="data:,">
+  </head>
+  <body class="method-page">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Comparison with PINNs</p>
+        <h1>Physics-guided teacher-student distillation demo</h1>
+      </div>
+      <nav aria-label="Website pages">
+        <a href="hyperparameter-tuning.html?v=20261207">Hyperparameter Tuning</a>
+        <a href="real-time-performance.html?v=20261207">Real-Time Performance</a>
+        <a href="pinn-comparison.html?v=20261207" aria-current="page">Comparison with PINNs</a>
+        <a href="pinn-baseline.html?v=20261207">PINN Baseline</a>
+        <a href="cross-device-generalization.html?v=20261207">Cross-Device Generalization</a>
+        <a href="extended-error-analysis.html?v=20261207">Extended error analysis</a>
+        <a href="index.html?v=20261207">Parameter tuning</a>
+        <a href="training-objectives.html?v=20261207">Training objectives</a>
+        <a href="physical-features.html?v=20261207">Physical feature integration</a>
+        <a href="input-feature-tables.html?v=20261207">Input Feature Tables</a>
+      </nav>
+    </header>
+
+    <main class="method-content pinn-content">
+      <article id="physical-information" class="method-card" aria-labelledby="physical-information-title">
+        <h2 id="physical-information-title">1. Two ways to incorporate physical information</h2>
+        <figure class="comparison-figure architecture-figure">
+          <a href="figures/m2_pinn_mechanisms.svg" target="_blank" rel="noopener" aria-label="Open the M2 and PINN mechanism diagram at full size">
+            <img src="figures/m2_pinn_mechanisms.svg" width="1440" height="840" alt="M2 adds a learned power residual to a physical power prior. The PINN baseline predicts intermediate states, calculates power from them, and uses equation residuals in its training loss. Dashed magenta paths are used only during training.">
+          </a>
+          <figcaption>Prediction and training paths for (a) M2 and (b) the soft-constrained PINN baseline evaluated here. Click either figure on this page to view it at full size.</figcaption>
+        </figure>
+        <p>Both M2 and the PINN baseline use physical information to improve prediction, but that information plays different roles. For power prediction, M2 first constructs a power baseline from physical features, then uses a neural network to learn the residual between that baseline and the target. The PINN baseline evaluated here first predicts intermediate states, including voltage and current, and calculates power from those states. Circuit-equation residuals are included in its training loss.</p>
+        <p>Although M2 uses an additive correction, as in other residual-learning formulations, its central design is the complementary combination of a physical power prior and data-driven residual compensation. This provides a direct power-prediction path, rather than requiring the network to predict intermediate states before calculating power.</p>
+        <p>The <a href="pinn-baseline.html?v=20261207">PINN Baseline</a> page details the network architecture, modeled circuit, integral state-equation residuals, and complete training objective.</p>
+      </article>
+
+      <article id="prediction-performance" class="method-card" aria-labelledby="prediction-performance-title">
+        <h2 id="prediction-performance-title">2. Interpolation and extrapolation performance</h2>
+        <figure class="comparison-figure prediction-figure">
+          <a href="figures/pinn_prediction_comparison.svg" target="_blank" rel="noopener" aria-label="Open the Test1 and Test4 prediction comparison as a full-size vector figure">
+            <img src="figures/pinn_prediction_comparison.png" width="5305" height="1389" alt="Power predictions for Test1 interpolation and Test4 extrapolation. M2 closely follows the reference after the load step. The PINN mean overestimates the new power level in Test1 and underestimates it in Test4; the shaded band is plus or minus one sample standard deviation across three seeds.">
+          </a>
+          <figcaption>Reference power, M2 prediction, and PINN mean prediction for (a) Test1 and (b) Test4. The shaded band denotes the PINN mean ± one sample standard deviation across three random seeds. Reference is solid; the M2 and PINN mean curves are dashed.</figcaption>
+        </figure>
+
+        <div class="example-table-wrap">
+          <table id="pinn-rmse" class="example-table comparison-table" aria-describedby="rmse-definitions">
+            <caption>Power-prediction RMSE (W)</caption>
+            <thead>
+              <tr><th scope="col">Test</th><th scope="col">Evaluation interval</th><th scope="col">M2</th><th scope="col">Soft-constrained PINN</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Test1</th><td>Full trajectory</td><td>25.0859</td><td>139.5981 ± 26.5590</td></tr>
+              <tr><th scope="row">Test1</th><td>Transient</td><td>102.9722</td><td>122.0728 ± 19.6266</td></tr>
+              <tr><th scope="row">Test1</th><td>Post-switch steady state</td><td>2.2288</td><td>181.7629 ± 34.6704</td></tr>
+              <tr class="test-separator"><th scope="row">Test4</th><td>Full trajectory</td><td>38.0205</td><td>810.0701 ± 18.4901</td></tr>
+              <tr><th scope="row">Test4</th><td>Transient</td><td>154.2562</td><td>733.1533 ± 20.3659</td></tr>
+              <tr><th scope="row">Test4</th><td>Post-switch steady state</td><td>7.9343</td><td>1055.1711 ± 23.8850</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p id="rmse-definitions" class="table-note">Full trajectory: 0.3059–2.00 s. Transient: 0.95 ≤ t &lt; 1.05 s. Post-switch steady state: 1.05–2.00 s. PINN entries report the mean ± sample standard deviation of the three seed-specific RMSE values, not the RMSE of the mean prediction curve.</p>
+
+        <p>Prediction performance is compared on the existing interpolation (Test1) and extrapolation (Test4) test trajectories. In the PINN baseline, load resistance changes with time according to each scenario's switching schedule and enters both the input features and the circuit-equation residuals. The other circuit parameters are fixed rather than learned. Training uses six operating conditions covering load changes in both directions, with three random seeds. The training objective combines power supervision, seven groups of state-trajectory supervision, and partial circuit-equation constraints.</p>
+        <p>In Test1, M2 achieves a full-trajectory RMSE of 25.0859 W, compared with 139.5981 ± 26.5590 W for the PINN. In Test4, the corresponding values are 38.0205 W and 810.0701 ± 18.4901 W. Relative to the PINN's mean RMSE across the three runs, M2 reduces full-trajectory RMSE by approximately 82.03% and 95.31%, respectively.</p>
+      </article>
+
+      <article id="state-level-analysis" class="method-card" aria-labelledby="state-level-title">
+        <h2 id="state-level-title">3. Why the predictions differ after the load change</h2>
+        <p>The main performance gap comes from the PINN's persistent post-switch bias. Inspection of its predicted states shows that the voltage amplitude remains relatively accurate in both tests, while current does not adjust correctly to the new load. After the switch in Test1, the predicted current amplitude is approximately 7.5–10.7% higher than required by the actual load. In Test4, it is approximately 27.4–28.6% lower. These current errors lead to sustained overestimation and underestimation of power, respectively. The learned voltage–current–load relationship therefore does not transfer accurately to these two test conditions, with the main mismatch occurring in current.</p>
+        <p>In this PINN implementation, the physical equations enter training as soft penalties. They guide the learned state relationships but do not enforce exact algebraic consistency at inference: voltage and current are network outputs rather than one being calculated directly from the other and the actual load resistance. This leaves room for deviations from the voltage–current–load relationship at unseen loads, as observed in these tests, and those deviations produce a power bias.</p>
+        <p>M2 follows a direct power-modeling path. When the load changes, its physical prior uses the current load and electrical-signal features to provide a power baseline, and the network learns a residual correction to that baseline. If the prior captures the main physical trend of the new operating condition, the network only needs to correct the remaining power error, instead of reconstructing the target through several predicted intermediate states.</p>
+        <p>This design reduces the part of the prediction relationship that must be learned from the limited training conditions. It is consistent with M2's lower post-switch errors in these tests: 2.2288 W in Test1 and 7.9343 W in Test4, compared with 181.7629 ± 34.6704 W and 1055.1711 ± 23.8850 W for the PINN.</p>
+      </article>
+    </main>
+  </body>
+</html>
